@@ -1,23 +1,45 @@
-// Exercise 1 — your turn. Replace each TODO, then run:
-//   npx playwright test exercise1 --ui
+
 import { test, expect } from '@playwright/test';
+
 
 test.beforeEach(async ({ page }) => {
   await page.goto('/todomvc');
 });
 
 test('adds three todos and shows "3 items left"', async ({ page }) => {
-  // TODO 1: add "Buy milk", "Walk the dog", "Pay bills" (hint: a for...of loop with await inside)
+ 
+  const tasks =[
+    "Buy milk",
+    "Walk the dog",
+    "Pay bills"
 
-  // TODO 2: assert all three titles appear, in order (hint: toHaveText with an array)
+  ]
+const newTodo= page.getByPlaceholder("What needs to be done?")
+  for(let i =0;i<tasks.length;i++){
 
-  // TODO 3: assert the counter says "3 items left" (hint: page.getByTestId('todo-count'))
+    await newTodo.fill(tasks[i])
+    await newTodo.press('Enter');
+   
+  }
+
+await expect(page.getByTestId('todo-title')).toHaveText(tasks);
+
+
+await expect(page.getByTestId('todo-count')).toHaveText('3 items left');
+  
 });
 
 test('"Active" filter hides completed todos', async ({ page }) => {
-  // TODO 4: add two todos, complete the first one
+  const todo=["write love letter","mail love letter"]
+  const newTodo = page.getByPlaceholder("What needs to be done?")
+  for(let i =0;i<todo.length;i++){
+    await newTodo.fill(todo[i])
+    await newTodo.press('Enter')
+    
+  }
+  await page.getByTestId('todo-item').first().getByRole('checkbox').check();
+  await page.getByRole('link', { name: 'Active' }).click();
+  await expect(page.getByTestId('todo-title')).toHaveText(['mail love letter']);
 
-  // TODO 5: click the "Active" link (hint: page.getByRole('link', { name: 'Active' }))
 
-  // TODO 6: assert only the second todo is visible (hint: toHaveCount / toHaveText)
 });
