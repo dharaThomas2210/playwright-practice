@@ -30,7 +30,9 @@ test('completes a todo item', async ({ page }) => {
   await newTodo.press('Enter');
 
   // Locators can be chained and filtered, like .find() / .contains() in Cypress.
-  const item = page.getByTestId('todo-item').filter({ hasText: 'Walk the dog' });
+  const item = page
+    .getByTestId('todo-item')
+    .filter({ hasText: 'Walk the dog' });
   await item.getByRole('checkbox').check();
 
   await expect(item).toHaveClass(/completed/);
