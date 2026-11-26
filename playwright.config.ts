@@ -8,6 +8,9 @@ import { defineConfig, devices } from '@playwright/test';
 // import path from 'path';
 // dotenv.config({ path: path.resolve(__dirname, '.env') });
 
+// Lesson 3: the practice shop in app/server.js runs here.
+const SHOP_URL = 'http://localhost:3100';
+
 /**
  * See https://playwright.dev/docs/test-configuration.
  */
@@ -35,9 +38,32 @@ export default defineConfig({
 
   /* Configure projects for major browsers */
   projects: [
+    // Lessons 1-2: TodoMVC tests (everything except the shop folder).
     {
       name: 'chromium',
       use: { ...devices['Desktop Chrome'] },
+      testIgnore: ['**/shop/**'],
+    },
+
+    // Lesson 3, step 1: a SETUP project. It only runs files ending in .setup.ts.
+    // It logs in once and saves the session to playwright/.auth/user.json.
+    {
+      name: 'shop-setup',
+      testMatch: /shop\/.*\.setup\.ts/,
+      use: { baseURL: SHOP_URL },
+    },
+
+    // Lesson 3, step 2: the shop tests. `dependencies` makes shop-setup run first,
+    // and `storageState` starts every test already logged in (like cy.session()).
+    {
+      name: 'shop',
+      testMatch: /shop\/.*\.spec\.ts/,
+      dependencies: ['shop-setup'],
+      use: {
+        ...devices['Desktop Chrome'],
+        baseURL: SHOP_URL,
+        storageState: 'playwright/.auth/user.json',
+      },
     },
 
     // {
@@ -71,10 +97,10 @@ export default defineConfig({
     // },
   ],
 
-  /* Run your local dev server before starting the tests */
-  // webServer: {
-  //   command: 'npm run start',
-  //   url: 'http://localhost:3000',
-  //   reuseExistingServer: !process.env.CI,
-  // },
+  /* Lesson 3: Playwright starts the practice shop before the tests and stops it after. */
+  webServer: {
+    command: 'node app/server.js',
+    url: `${SHOP_URL}/login`,
+    reuseExistingServer: !process.env.CI,
+  },
 });
