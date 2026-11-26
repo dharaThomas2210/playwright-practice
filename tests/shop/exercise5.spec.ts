@@ -20,7 +20,7 @@ test('adds the first and last product to the cart', async ({ page }) => {
   const products = page.getByTestId('product');
 
   await products.nth(0).getByRole('button', { name: 'Add to cart' }).click();
-  await products.nth(4).getByRole('button', { name: 'Add to cart' }).click();
+  await products.nth(3).getByRole('button', { name: 'Add to cart' }).click();
 
   await expect(page.getByTestId('cart-count')).toHaveText('2');
 });
