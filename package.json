@@ -1,18 +1,22 @@
 {
   "name": "playwright-practice",
   "version": "1.0.0",
-  "main": "index.js",
   "scripts": {
-    "format": "prettier --write tests",
-    "test": "playwright test"
+    "format": "prettier --write pages fixtures app tests/todo tests/shop/*.spec.ts tests/shop/*.setup.ts playwright.config.ts",
+    "test": "playwright test",
+    "test:ui": "playwright test --ui",
+    "test:headed": "playwright test --headed",
+    "report": "playwright show-report",
+    "typecheck": "tsc",
+    "format:check": "prettier --check pages fixtures app tests/todo tests/shop/*.spec.ts tests/shop/*.setup.ts playwright.config.ts"
   },
-  "keywords": [],
-  "author": "",
   "license": "ISC",
-  "description": "",
+  "description": "Playwright + TypeScript test suite: page objects, fixtures, saved login state, API testing, network mocking and GitHub Actions CI.",
   "devDependencies": {
     "@playwright/test": "^1.65.1",
     "@types/node": "^26.6.6",
-    "prettier": "^3.10.1"
-  }
+    "prettier": "^3.10.1",
+    "typescript": "^7.0.2"
+  },
+  "private": true
 }

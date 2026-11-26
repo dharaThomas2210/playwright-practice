@@ -1,10 +1,7 @@
-// Lesson 2, part 1: a PAGE OBJECT.
-// One class that knows HOW to talk to the todo page.
-// Tests then say WHAT they want (todoPage.addTodos(...)) instead of repeating locators.
 import { type Page, type Locator } from '@playwright/test';
 
+/** Page object for the TodoMVC demo app. Tests describe intent; locators live here. */
 export class TodoPage {
-  // Locators are defined once, here. If the app changes, you fix them in one place.
   readonly newTodoInput: Locator;
   readonly titles: Locator;
   readonly items: Locator;
@@ -26,14 +23,13 @@ export class TodoPage {
     await this.newTodoInput.press('Enter');
   }
 
-  // `...texts` lets you call addTodos('a', 'b', 'c') with any number of arguments.
   async addTodos(...texts: string[]) {
     for (const text of texts) {
       await this.addTodo(text);
     }
   }
 
-  // Returns a locator for one item, found by its text (not by position).
+  /** A single todo, found by its text rather than its position. */
   item(text: string): Locator {
     return this.items.filter({ hasText: text });
   }
@@ -46,11 +42,9 @@ export class TodoPage {
     await this.page.getByRole('link', { name }).click();
   }
 
-  // ---------- Exercise 2 ----------
-
   async deleteTodo(text: string) {
     const item = this.item(text);
-    // The Delete (×) button only appears while hovering over the item.
+    // The delete button is only shown on hover.
     await item.hover();
     await item.getByRole('button', { name: 'Delete' }).click();
   }
@@ -62,7 +56,7 @@ export class TodoPage {
   async editTodo(oldText: string, newText: string) {
     const item = this.item(oldText);
     await item.dblclick();
-    // Search INSIDE this item, so we don't match another todo's textbox.
+    // Scope to this item so another todo's edit box can't match.
     const editBox = item.getByRole('textbox', { name: 'Edit' });
     await editBox.fill(newText);
     await editBox.press('Enter');

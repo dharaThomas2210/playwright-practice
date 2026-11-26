@@ -1,4 +1,3 @@
-# Lesson 5: run the Playwright tests on GitHub's servers on every push and pull request.
 name: Playwright Tests
 
 on:
@@ -12,27 +11,30 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      # 1. Get the code
       - uses: actions/checkout@v4
 
-      # 2. Install Node (same major version as your Mac)
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
 
-      # 3. Install exact dependency versions from package-lock.json
-      - run: npm ci
+      - name: Install dependencies
+        run: npm ci
 
-      # 4. Install Chromium plus the Linux libraries it needs
-      - run: npx playwright install --with-deps chromium
+      - name: Type check
+        run: npm run typecheck
 
-      # 5. Run the tests. CI=true is set automatically, so the config uses
-      #    retries: 2, workers: 1, and starts a fresh practice shop server.
-      - run: npx playwright test
+      - name: Check formatting
+        run: npm run format:check
 
-      # 6. Save the HTML report (with traces of retried tests), even if tests failed
-      - uses: actions/upload-artifact@v4
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Run Playwright tests
+        run: npx playwright test
+
+      - name: Upload HTML report
+        uses: actions/upload-artifact@v4
         if: ${{ !cancelled() }}
         with:
           name: playwright-report

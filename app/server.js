@@ -1,4 +1,4 @@
-// A tiny practice shop for Lessons 3-4 — runs on YOUR machine only (http://localhost:3100).
+// A small practice shop used as the system under test. Runs locally only (http://localhost:3100).
 // No dependencies: just Node's built-in http module.
 // Test login details live in app/users.json (practice values, not real secrets).
 const http = require('node:http');
@@ -8,7 +8,7 @@ const users = require('./users.json');
 const PORT = Number(process.env.PORT) || 3100;
 const sessions = new Set(); // logged-in session ids (in memory)
 
-// Lesson 4: product data now comes from a JSON API.
+// Product data, served by GET /api/products.
 const PRODUCTS = [
   { id: 1, name: 'Backpack', price: 29.99 },
   { id: 2, name: 'Bike Light', price: 9.99 },
@@ -129,7 +129,7 @@ function readBody(req) {
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, `http://localhost:${PORT}`);
 
-  // ---------- Lesson 4: JSON API (all endpoints need a logged-in session) ----------
+  // ---------- JSON API (all endpoints need a logged-in session) ----------
   if (url.pathname.startsWith('/api/')) {
     if (!sessionId(req)) return sendJson(res, 401, { error: 'Not logged in' });
 
@@ -196,7 +196,7 @@ const server = http.createServer(async (req, res) => {
     return send(res, 200, inventoryPage());
   }
   if (req.method === 'POST' && url.pathname === '/logout') {
-    // Logging out DESTROYS the session on the server (see Exercise 3).
+    // Logging out destroys the session on the server.
     const id = sessionId(req);
     if (id) sessions.delete(id);
     return send(res, 302, '', {
