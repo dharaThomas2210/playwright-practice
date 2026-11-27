@@ -1,37 +1,41 @@
 // Tests that need a logged-out browser. They start with an empty storage state
 // instead of the shared session, so logging out here can't affect other tests.
-import { test, expect } from '@playwright/test';
+import { test, expect } from '../../fixtures';
+import { InventoryPage } from '../../pages/InventoryPage';
 import users from '../../app/users.json';
 
 test.use({ storageState: { cookies: [], origins: [] } });
 
 test('redirects to login when not logged in', async ({ page }) => {
-  await page.goto('/inventory');
+  await new InventoryPage(page).goto();
 
   await expect(page).toHaveURL(/\/login/);
 });
 
-test('shows an error for a wrong password', async ({ page }) => {
-  await page.goto('/login');
-  await page.getByLabel('Username').fill(users.standard.username);
-  await page.getByLabel('Password').fill('wrong-password');
-  await page.getByRole('button', { name: 'Log in' }).click();
+test('shows an error for a wrong password', async ({ loginPage }) => {
+  await loginPage.login(users.standard.username, 'wrong-password');
 
-  await expect(page.getByRole('alert')).toHaveText(
+  await expect(loginPage.errorMessage).toHaveText(
     'Invalid username or password',
   );
 });
 
-test('logs out and cannot reach products afterwards', async ({ page }) => {
-  await page.goto('/login');
-  await page.getByLabel('Username').fill(users.standard.username);
-  await page.getByLabel('Password').fill(users.standard.password);
-  await page.getByRole('button', { name: 'Log in' }).click();
-  await expect(page.getByRole('heading', { name: 'Products' })).toBeVisible();
+test('logs out and cannot reach products afterwards', async ({
+  loginPage,
+  page,
+}) => {
+  // The loginPage fixture has already opened /login.
+  await loginPage.login(users.standard.username, users.standard.password);
 
-  await page.getByRole('button', { name: 'Log out' }).click();
+  // Build InventoryPage by hand, after logging in. Requesting the inventoryPage
+  // fixture here would open /inventory before this test body runs, while still
+  // logged out, so it would be redirected to /login.
+  const inventoryPage = new InventoryPage(page);
+  await expect(inventoryPage.heading).toBeVisible();
+
+  await inventoryPage.logout();
   await expect(page).toHaveURL(/\/login/);
 
-  await page.goto('/inventory');
+  await inventoryPage.goto();
   await expect(page).toHaveURL(/\/login/);
 });
