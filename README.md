@@ -12,7 +12,7 @@ I built it while moving from Cypress to Playwright, to practise the patterns I'd
 |---|---|---|
 | UI tests with page objects | `tests/todo/` | `TodoPage` page object, custom `todoPage` fixture, user-facing locators |
 | Authentication | `tests/shop/auth.setup.ts`, `login.spec.ts` | Log in once in a setup project, reuse the session with `storageState`; logged-out tests opt out |
-| UI tests on an app with a login | `tests/shop/inventory.spec.ts` | Starts logged in; each test gets an isolated browser context |
+| UI tests on an app with a login | `tests/shop/inventory.spec.ts` | `LoginPage` and `InventoryPage` page objects with fixtures; starts logged in; each test gets an isolated browser context |
 | API testing | `tests/shop/api.spec.ts` | `request` fixture: status codes, JSON bodies, validation errors, 401 without a session |
 | Network mocking | `tests/shop/mocking.spec.ts` | `page.route()` to fake data, empty lists, 500 errors and network failures, or to edit a real response |
 | CI | `.github/workflows/playwright.yml` | Type check, format check, tests, and the HTML report uploaded as an artifact |
@@ -27,8 +27,8 @@ I built it while moving from Cypress to Playwright, to practise the patterns I'd
 ```
 .
 ├── app/                    # Practice shop (system under test)
-├── fixtures/index.ts       # Custom fixtures (todoPage)
-├── pages/TodoPage.ts       # Page object for TodoMVC
+├── fixtures/index.ts       # Custom fixtures (todoPage, loginPage, inventoryPage)
+├── pages/                  # Page objects: TodoPage, LoginPage, InventoryPage
 ├── tests/
 │   ├── todo/               # TodoMVC UI tests
 │   └── shop/
@@ -47,6 +47,7 @@ I built it while moving from Cypress to Playwright, to practise the patterns I'd
 - **No manual waits.** Every check uses Playwright's auto-retrying `expect`, so there are no `waitForTimeout` calls.
 - **Isolated tests.** Each test gets a fresh browser context. Tests that log out start from an empty storage state, so they can't invalidate the session other tests share.
 - **Log in once.** A setup project logs in through the UI and saves the session, and the other shop tests start logged in. That keeps the suite fast without skipping the real login flow.
+- **Page objects own the locators.** Tests talk to `TodoPage`, `LoginPage` and `InventoryPage` instead of the raw `page`, so a markup change is fixed in one place. Fixtures open the page; a test that must act first (such as logging in) builds the page object itself.
 - **Intent over position.** Items are found by text (`item('Buy milk')`) or with `first()` / `last()` rather than hard-coded indexes.
 - **CI-specific behaviour.** On CI: 2 retries (flaky tests are reported as "flaky", not as passes), 1 worker, `test.only` forbidden, a fresh server, and traces recorded on the first retry.
 
