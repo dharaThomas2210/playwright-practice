@@ -15,6 +15,7 @@ I built it while moving from Cypress to Playwright, to practise the patterns I'd
 | UI tests on an app with a login | `tests/shop/inventory.spec.ts` | `LoginPage` and `InventoryPage` page objects with fixtures; starts logged in; each test gets an isolated browser context |
 | API testing | `tests/shop/api.spec.ts` | `request` fixture: status codes, JSON bodies, validation errors, 401 without a session |
 | Network mocking | `tests/shop/mocking.spec.ts` | `page.route()` to fake data, empty lists, 500 errors and network failures, or to edit a real response |
+| Cross-browser | `playwright.config.ts` | Shop UI tests run on Chromium, Firefox and WebKit as generated projects; browser-independent API and axe tests run once |
 | Accessibility | `tests/shop/a11y.spec.ts` | axe-core scans for WCAG 2.1 A/AA and best-practice rules, including the dynamically loaded product list and the login error state; results attached to the HTML report |
 | CI | `.github/workflows/playwright.yml` | Type check, format check, tests, and the HTML report uploaded as an artifact |
 
@@ -39,7 +40,7 @@ I built it while moving from Cypress to Playwright, to practise the patterns I'd
 │       ├── api.spec.ts
 │       ├── mocking.spec.ts
 │       └── a11y.spec.ts    # axe-core accessibility scans
-├── playwright.config.ts    # Projects: todo, shop-setup, shop
+├── playwright.config.ts    # Projects: todo, shop-setup, shop-chromium/firefox/webkit
 └── .github/workflows/      # CI pipeline
 ```
 
@@ -52,6 +53,7 @@ I built it while moving from Cypress to Playwright, to practise the patterns I'd
 - **Page objects own the locators.** Tests talk to `TodoPage`, `LoginPage` and `InventoryPage` instead of the raw `page`, so a markup change is fixed in one place. Fixtures open the page; a test that must act first (such as logging in) builds the page object itself.
 - **Accessibility checks that find real bugs.** The first scan caught a WCAG 3.1.1 failure (no `lang` on `<html>`), which was fixed in the app rather than suppressed. Scans run only after dynamic content has loaded, since axe checks only what is in the DOM. Automated scans catch only part of what a manual audit finds, so they complement keyboard and screen-reader testing, not replace it.
 - **Intent over position.** Items are found by text (`item('Buy milk')`) or with `first()` / `last()` rather than hard-coded indexes.
+- **Cross-browser where it matters.** UI tests run in all three engines, because rendering, events and storage can differ. API tests use the `request` fixture and never open a browser, so they are excluded from Firefox and WebKit with `testIgnore`. axe checks the DOM, so its tests are skipped there with `test.skip` and a visible reason.
 - **CI-specific behaviour.** On CI: 2 retries (flaky tests are reported as "flaky", not as passes), 1 worker, `test.only` forbidden, a fresh server, and traces recorded on the first retry.
 
 ## Running locally
@@ -60,7 +62,7 @@ Requires Node 22+.
 
 ```bash
 npm ci
-npx playwright install chromium
+npx playwright install chromium firefox webkit
 npm test
 ```
 
@@ -76,7 +78,8 @@ npm test
 Run one project or one file:
 
 ```bash
-npx playwright test --project=shop
+npx playwright test --project=shop-chromium
+npx playwright test --project="shop-*"      # all three browsers
 npx playwright test tests/shop/api.spec.ts
 ```
 

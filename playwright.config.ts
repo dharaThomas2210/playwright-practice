@@ -1,7 +1,22 @@
 import { defineConfig, devices } from '@playwright/test';
+import { mkdirSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 
 /** The local practice shop (app/server.js), started by `webServer` below. */
 const SHOP_URL = 'http://localhost:3100';
+
+/**
+ * Playwright's Firefox fails to find its profile folder on this macOS version
+ * ("Could not find profile folder"); a stand-in home (CFFIXED_USER_HOME) fixes it.
+ * The config loads in every worker, so use one fixed folder, not a new one each time.
+ */
+const firefoxHome = join(tmpdir(), 'pw-firefox-home');
+const firefoxLaunchOptions =
+  process.platform === 'darwin'
+    ? (mkdirSync(firefoxHome, { recursive: true }),
+      { env: { ...process.env, CFFIXED_USER_HOME: firefoxHome } })
+    : {};
 
 export default defineConfig({
   testDir: './tests',
@@ -37,16 +52,26 @@ export default defineConfig({
     },
 
     // Practice shop: UI, API and network-mocking tests, starting logged in.
-    {
-      name: 'shop',
+    // One project per browser. API tests don't use a browser, so they run
+    // only on Chromium.
+    ...(
+      [
+        ['chromium', 'Desktop Chrome'],
+        ['firefox', 'Desktop Firefox'],
+        ['webkit', 'Desktop Safari'],
+      ] as const
+    ).map(([name, device]) => ({
+      name: `shop-${name}`,
       testMatch: /shop\/.*\.spec\.ts/,
+      testIgnore: name === 'chromium' ? undefined : /api\.spec\.ts/,
       dependencies: ['shop-setup'],
       use: {
-        ...devices['Desktop Chrome'],
+        ...devices[device],
         baseURL: SHOP_URL,
         storageState: 'playwright/.auth/user.json',
+        launchOptions: name === 'firefox' ? firefoxLaunchOptions : {},
       },
-    },
+    })),
   ],
 
   webServer: {

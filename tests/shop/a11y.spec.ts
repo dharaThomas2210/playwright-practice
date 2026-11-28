@@ -12,6 +12,12 @@ import users from '../../app/users.json';
 /** Rule tags for WCAG 2.1 levels A and AA, the usual legal/508 target. */
 const WCAG_AA = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'];
 
+// axe checks the DOM, which is the same in every browser, so one browser is enough.
+test.skip(
+  ({ browserName }) => browserName !== 'chromium',
+  'axe scans the DOM, so running it in one browser is enough',
+);
+
 /**
  * Runs axe on the page, attaches the violations to the HTML report
  * (open with `npm run report`), and prints a one-line summary per rule.
