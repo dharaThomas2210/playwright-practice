@@ -2,7 +2,7 @@
 
 [![Playwright Tests](https://github.com/dharaThomas2210/playwright-practice/actions/workflows/playwright.yml/badge.svg)](https://github.com/dharaThomas2210/playwright-practice/actions/workflows/playwright.yml)
 
-An end-to-end test suite written in **Playwright + TypeScript**. It covers UI, API and network-mocking tests against two targets, runs in GitHub Actions on every push, and publishes an HTML report with traces for failed tests.
+An end-to-end test suite written in **Playwright + TypeScript**. It covers UI, API, network-mocking and accessibility tests against two targets, runs in GitHub Actions on every push, and publishes an HTML report with traces for failed tests.
 
 I built it while moving from Cypress to Playwright, to practise the patterns I'd use on a production suite.
 
@@ -15,6 +15,7 @@ I built it while moving from Cypress to Playwright, to practise the patterns I'd
 | UI tests on an app with a login | `tests/shop/inventory.spec.ts` | `LoginPage` and `InventoryPage` page objects with fixtures; starts logged in; each test gets an isolated browser context |
 | API testing | `tests/shop/api.spec.ts` | `request` fixture: status codes, JSON bodies, validation errors, 401 without a session |
 | Network mocking | `tests/shop/mocking.spec.ts` | `page.route()` to fake data, empty lists, 500 errors and network failures, or to edit a real response |
+| Accessibility | `tests/shop/a11y.spec.ts` | axe-core scans for WCAG 2.1 A/AA and best-practice rules, including the dynamically loaded product list and the login error state; results attached to the HTML report |
 | CI | `.github/workflows/playwright.yml` | Type check, format check, tests, and the HTML report uploaded as an artifact |
 
 ## Test targets
@@ -36,7 +37,8 @@ I built it while moving from Cypress to Playwright, to practise the patterns I'd
 │       ├── login.spec.ts   # Logged-out flows: redirect, bad password, logout
 │       ├── inventory.spec.ts
 │       ├── api.spec.ts
-│       └── mocking.spec.ts
+│       ├── mocking.spec.ts
+│       └── a11y.spec.ts    # axe-core accessibility scans
 ├── playwright.config.ts    # Projects: todo, shop-setup, shop
 └── .github/workflows/      # CI pipeline
 ```
@@ -48,6 +50,7 @@ I built it while moving from Cypress to Playwright, to practise the patterns I'd
 - **Isolated tests.** Each test gets a fresh browser context. Tests that log out start from an empty storage state, so they can't invalidate the session other tests share.
 - **Log in once.** A setup project logs in through the UI and saves the session, and the other shop tests start logged in. That keeps the suite fast without skipping the real login flow.
 - **Page objects own the locators.** Tests talk to `TodoPage`, `LoginPage` and `InventoryPage` instead of the raw `page`, so a markup change is fixed in one place. Fixtures open the page; a test that must act first (such as logging in) builds the page object itself.
+- **Accessibility checks that find real bugs.** The first scan caught a WCAG 3.1.1 failure (no `lang` on `<html>`), which was fixed in the app rather than suppressed. Scans run only after dynamic content has loaded, since axe checks only what is in the DOM. Automated scans catch only part of what a manual audit finds, so they complement keyboard and screen-reader testing, not replace it.
 - **Intent over position.** Items are found by text (`item('Buy milk')`) or with `first()` / `last()` rather than hard-coded indexes.
 - **CI-specific behaviour.** On CI: 2 retries (flaky tests are reported as "flaky", not as passes), 1 worker, `test.only` forbidden, a fresh server, and traces recorded on the first retry.
 

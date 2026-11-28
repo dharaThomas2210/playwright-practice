@@ -17,10 +17,10 @@ const PRODUCTS = [
 ];
 
 function page(title, body) {
-  return `<!doctype html><html><head><meta charset="utf-8"><title>${title}</title>
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>${title}</title>
 <style>body{font-family:system-ui;max-width:640px;margin:40px auto;padding:0 16px}
 li{display:flex;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid #ddd}
-li span:first-child{flex:1}[role=alert]{color:#b00020}</style></head><body>${body}</body></html>`;
+li span:first-child{flex:1}[role=alert]{color:#b00020}</style></head><body><main>${body}</main></body></html>`;
 }
 
 function loginPage(error = '') {

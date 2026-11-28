@@ -13,6 +13,7 @@
   "license": "ISC",
   "description": "Playwright + TypeScript test suite: page objects, fixtures, saved login state, API testing, network mocking and GitHub Actions CI.",
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@playwright/test": "^1.65.1",
     "@types/node": "^26.6.6",
     "prettier": "^3.10.1",
