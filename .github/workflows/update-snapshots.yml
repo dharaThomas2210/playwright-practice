@@ -1,13 +1,9 @@
-# EXERCISE 9, part 2: make Linux screenshot baselines on GitHub's Linux machines.
-# Replace each TODO, then delete the EXERCISE/TODO comments.
-#
 # This workflow never runs on its own. You start it by hand from the Actions tab,
 # then download the new -linux.png files, check them, and commit them yourself.
 name: Update screenshot baselines
 
 on:
-  # TODO 1: make this workflow manual-only. The trigger is called
-  # `workflow_dispatch` and takes no settings, so it's one line with a colon.
+  workflow_dispatch:
 
 jobs:
   update:
@@ -29,15 +25,11 @@ jobs:
         run: npx playwright install --with-deps chromium
 
       - name: Update baselines
-        # TODO 2: run ONLY visual.spec.ts, ONLY on the shop-chromium project,
-        # with --update-snapshots=all so every baseline is rewritten.
-        # (Hint: the file path and --project=... both go on the same line.)
-        run: echo "TODO 2"
+        run: npx playwright test tests/shop/visual.spec.ts --project=shop-chromium --update-snapshots=all
 
       - name: Upload new baselines
         uses: actions/upload-artifact@v4
         with:
           name: linux-baselines
-          # TODO 3: the folder Playwright writes the PNGs into.
-          path: TODO-3
+          path: tests/shop/visual.spec.ts-snapshots/
           retention-days: 7
